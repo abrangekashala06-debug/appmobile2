@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">AppMobile2</string>
+    <string name="title_grades">Gestion des cotes d\'étudiants</string>
+    <string name="hint_student_name">Nom Étudiant</string>
+    <string name="hint_subject">Matière</string>
+    <string name="hint_grade">Cote</string>
+    <string name="btn_add_grade">Ajouter la cote</string>
+    <string name="title_records">Records des Étudiants</string>
+</resources>
