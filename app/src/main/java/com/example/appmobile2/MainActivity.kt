@@ -1,65 +1,144 @@
-package com.example.appmobile2
+package com.example.appmobile2 // Remplacez par com.example.appmobile2 si c'est le package de votre projet
 
-import android.app.Activity
 import android.os.Bundle
-import android.widget.Button
-import android.widget.EditText
-import android.widget.ListView
-import android.widget.Toast
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
 
-data class StudentGrade(
-    val studentName: String,
+// Modèle de données pour un étudiant
+data class Student(
+    val name: String,
     val subject: String,
-    val grade: Double
+    val grade: String
 )
 
-class MainActivity : Activity() {
-    private val studentGrades = mutableListOf<StudentGrade>()
-    private lateinit var adapter: StudentAdapter
-
+class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_main)
 
-        val studentName = findViewById<EditText>(R.id.studentName)
-        val subject = findViewById<EditText>(R.id.subject)
-        val grade = findViewById<EditText>(R.id.grade)
-        val addButton = findViewById<Button>(R.id.addButton)
-        val studentList = findViewById<ListView>(R.id.studentList)
+        setContent {
+            MaterialTheme {
+                Surface(
+                    modifier = Modifier.fillMaxSize(),
+                    color = MaterialTheme.colorScheme.background
+                ) {
+                    StudentScreen()
+                }
+            }
+        }
+    }
+}
 
-        adapter = StudentAdapter(this, studentGrades)
-        studentList.adapter = adapter
+@Composable
+fun StudentScreen() {
+    var studentName by remember { mutableStateOf("") }
+    var subject by remember { mutableStateOf("") }
+    var grade by remember { mutableStateOf("") }
 
-        addButton.setOnClickListener {
-            val name = studentName.text.toString().trim()
-            val subjectName = subject.text.toString().trim()
-            val gradeValue = grade.text.toString().toDoubleOrNull()
+    // Liste observable qui met à jour l'écran à chaque ajout
+    val studentList = remember { mutableStateListOf<Student>() }
 
-            if (name.isEmpty() || subjectName.isEmpty() || gradeValue == null) {
-                Toast.makeText(
-                    this,
-                    "Please enter valid information",
-                    Toast.LENGTH_SHORT
-                ).show()
-            } else {
-                val student = StudentGrade(
-                    name,
-                    subjectName,
-                    gradeValue
-                )
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Text(
+            text = "Student Grade Management",
+            style = MaterialTheme.typography.headlineSmall
+        )
 
-                studentGrades.add(student)
-                adapter.notifyDataSetChanged()
+        OutlinedTextField(
+            value = studentName,
+            onValueChange = { studentName = it },
+            label = { Text("Student name") },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth()
+        )
 
-                studentName.text.clear()
-                subject.text.clear()
-                grade.text.clear()
+        OutlinedTextField(
+            value = subject,
+            onValueChange = { subject = it },
+            label = { Text("Subject") },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth()
+        )
 
-                Toast.makeText(
-                    this,
-                    "Student added successfully",
-                    Toast.LENGTH_SHORT
-                ).show()
+        OutlinedTextField(
+            value = grade,
+            onValueChange = { grade = it },
+            label = { Text("Grade") },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        Button(
+            onClick = {
+                if (studentName.isNotBlank() && subject.isNotBlank() && grade.isNotBlank()) {
+                    studentList.add(
+                        Student(
+                            name = studentName.trim(),
+                            subject = subject.trim(),
+                            grade = grade.trim()
+                        )
+                    )
+                    // Réinitialisation des champs après l'ajout
+                    studentName = ""
+                    subject = ""
+                    grade = ""
+                }
+            },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Add Student")
+        }
+
+        HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+
+        // Affichage de la liste des étudiants ajoutés
+        LazyColumn(
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.fillMaxSize()
+        ) {
+            items(studentList) { student ->
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column {
+                            Text(
+                                text = student.name,
+                                style = MaterialTheme.typography.titleMedium
+                            )
+                            Text(
+                                text = student.subject,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Text(
+                            text = "${student.grade}/20",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                }
             }
         }
     }
